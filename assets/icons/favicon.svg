@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#173b3a"/>
+  <rect x="12" y="12" width="40" height="40" rx="8" fill="#b84936" stroke="#f4dfb8" stroke-width="1.5"/>
+  <text x="32" y="43" text-anchor="middle" font-family="Songti SC,STSong,serif" font-size="32" font-weight="700" fill="#fff8e8">潮</text>
+</svg>

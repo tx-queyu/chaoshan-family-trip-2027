@@ -33,7 +33,7 @@
     <article class="day-panel ${index === 0 ? 'active' : ''}" id="${day.id}" data-panel="${day.id}" ${index !== 0 ? 'aria-hidden="true"' : ''}>
       <div class="day-panel-layout">
         <div class="day-cover">
-          <img src="${imagePath(day.image)}" alt="${day.alt}" loading="${index === 0 ? 'eager' : 'lazy'}">
+          <img ${index === 0 ? 'src' : 'data-src'}="${imagePath(day.image)}" alt="${day.alt}" loading="${index === 0 ? 'eager' : 'lazy'}">
           <div class="day-cover-content">
             <span class="day-number">${day.number} / ${day.date} / ${day.lunar} / ${day.city}</span>
             <h3>${day.title}</h3><p>${day.subtitle}</p>
@@ -56,11 +56,17 @@
             </div>`).join('')}
         </div>
         <div class="day-photos">
-          ${day.photos.map((photo) => `<button class="photo-button" type="button" data-image="${photo.asset}" data-caption="${photo.caption}"><img src="${imagePath(photo.asset)}" alt="${photo.caption}" loading="lazy"><span>${photo.caption}</span></button>`).join('')}
+          ${day.photos.map((photo) => `<button class="photo-button" type="button" data-image="${photo.asset}" data-caption="${photo.caption}"><img data-src="${imagePath(photo.asset)}" alt="${photo.caption}" loading="lazy"><span>${photo.caption}</span></button>`).join('')}
         </div>
         <div class="day-footer"><strong>${day.stay}</strong><span>${day.pace}</span></div>
       </div>
     </article>`).join('');
+
+  function loadImage(image) {
+    if (!image.dataset.src) return;
+    image.src = image.dataset.src;
+    delete image.dataset.src;
+  }
 
   function openDay(id, updateHash = true) {
     if (!data.days.some((day) => day.id === id)) return;
@@ -74,6 +80,7 @@
       const active = panel.dataset.panel === id;
       panel.classList.toggle('active', active);
       panel.setAttribute('aria-hidden', String(!active));
+      if (active) panel.querySelectorAll('img[data-src]').forEach(loadImage);
     });
     if (updateHash) history.replaceState(null, '', `#${id}`);
   }
@@ -258,6 +265,19 @@
       }).join('');
     })
     .catch(() => { document.getElementById('image-credits').textContent = '图片原始出处记录见项目 assets/images/sources.json。'; });
+
+  if ('IntersectionObserver' in window) {
+    const imageObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        loadImage(entry.target);
+        imageObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '320px 0px' });
+    document.querySelectorAll('img[data-src]').forEach((image) => imageObserver.observe(image));
+  } else {
+    document.querySelectorAll('img[data-src]').forEach(loadImage);
+  }
 
   const hash = location.hash.slice(1);
   if (data.days.some((day) => day.id === hash)) openDay(hash, false);
